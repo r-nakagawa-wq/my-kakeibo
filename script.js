@@ -1,33 +1,3 @@
-const DailyMessage = (() => {
- const messages = ["何気ない毎日に、小さな幸せを。", "好きなものを、大切にする暮らし。", "今日も、自分らしい一日を。", "心がときめく瞬間を、大切に。", "暮らしの中に、私だけのご褒美を。", "ささやかな幸せが、毎日を彩る。", "小さな積み重ねが、未来の私をつくる。", "今日の一歩が、明日の楽しみになる。", "未来の私へ、小さな贈りものを。", "ゆっくりでも、ちゃんと前に進んでいる。", "今日の選択が、未来を優しく変えていく。", "夢に向かって、少しずつ。", "お金を大切にすることは、暮らしを大切にすること。", "心が満たされる使い方を選ぼう。", "本当に好きなものに、お金を使おう。", "我慢よりも、心地よい選択を。", "貯める楽しさも、使う喜びも。", "大切なのは、金額よりも納得できる選択。", "無理せず、私のペースで。", "完璧じゃなくても、素敵な毎日。", "頑張った自分に、優しい気持ちを。", "誰かと比べず、私らしく。", "心に余白のある暮らしを。", "自分を喜ばせることも、大切なこと。", "丁寧に暮らすことは、未来を愛すること。", "今日という日を、美しく重ねて。", "お気に入りに囲まれる、心豊かな暮らし。", "幸せは、日々の小さな選択から。", "私の未来に、たくさんのときめきを。", "明日もきっと、素敵な一日になる。"];
- const key = 'my-kakeibo-daily-message';
- let state, timer;
- function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
- function valid(v){return v && typeof v.date==='string' && Number.isInteger(v.index) && v.index>=0 && v.index<messages.length;}
- function pick(now){const today=dateKey(now);if(!state){try{const v=JSON.parse(localStorage.getItem(key));if(valid(v))state=v;}catch{}}
- if(state?.date===today)return messages[state.index];
- const previous=state?.index;const choices=messages.map((_,i)=>i).filter(i=>i!==previous);state={date:today,index:choices[Math.floor(Math.random()*choices.length)]};try{localStorage.setItem(key,JSON.stringify(state));}catch{}return messages[state.index];}
- function render(){const now=new Date();const card=document.querySelector('.message-card');if(card){const h=card.querySelector('h3');const p=card.querySelector('.message-content p');if(h)h.textContent='今日のひとこと';if(p)p.textContent=pick(now);}clearTimeout(timer);const next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);timer=setTimeout(render,Math.max(100,next-now+50));}
- document.addEventListener('DOMContentLoaded',render);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});window.addEventListener('focus',render);
- return {render};
-})();
-// Local app icon settings; no external image requests.
-window.KakeiboIcon=(()=>{
- const key='my-kakeibo-icon';
- const presets=[['Flower', '#EAC6D0', '#69535B', 'M12 8C8 1 3 5 6 10C-1 10 1 18 8 16C6 23 14 25 15 18C21 22 26 15 19 12C24 6 16 2 12 8Z M12 10a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5Z'], ['Ribbon', '#EDC2CA', '#914C70', 'M10 10C6 3 1 4 2 9C3 13 8 12 10 10M14 10C18 3 23 4 22 9C21 13 16 12 14 10M10 9Q12 8 14 9L14 12Q12 13 10 12ZM11 12Q8 16 6 21M13 12Q16 15 19 20'], ['Botanical', '#BED8A7', '#45634B', 'M5 20C1 11 8 3 21 3C22 15 15 22 5 20ZM3 22Q10 12 18 6M9 15L8 10M13 11L17 12'], ['Classic', '#E1C48E', '#70583D', 'M4 7Q3 7 3 9V19Q3 21 5 21H19Q21 21 21 19V9Q21 7 19 7ZM4 7L17 3Q19 2 19 5V7M21 12H16Q13 12 13 15Q13 18 16 18H21M16 15h.1'], ['Elegant', '#CEB6E9', '#59416F', 'M3 9Q3 8 4 7L8 3H16L20 7Q21 8 21 9L12 21ZM3 9H21M8 3L7 9L12 21L17 9L16 3'], ['Pure Blue', '#AFD9F2', '#3D6384', 'M12 2Q13 10 22 12Q13 14 12 22Q11 14 2 12Q11 10 12 2Z M20 2v4M18 4h4'], ['Minimal', '#F7F2E8', '#69535B', 'M12 21C10 19 2 14 2 8C2 2 9 1 12 7C15 1 22 2 22 8C22 14 14 19 12 21Z'], ['Savings', '#EAD39E', '#70554E', 'M5 10Q7 5 13 5Q16 5 18 7L20 4L21 9Q23 10 23 13V15L20 16L19 20H16L15 17Q11 18 8 17L7 20H4L4 15Q2 13 4 10Z M4 11C0 12 0 7 2 7C4 7 3 10 1 9M10 8Q12 7 14 8M19 11h.1']];
- const defaults=()=>({preset:0,bg:presets[0][1],fg:presets[0][2],image:''});
- const hex=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s);
- const valid=v=>!!v&&Number.isInteger(v.preset)&&v.preset>=0&&v.preset<presets.length&&hex(v.bg)&&hex(v.fg)&&typeof v.image==='string'&&v.image.length<=1500000&&(!v.image||/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(v.image));
- function get(){try{const v=JSON.parse(localStorage.getItem(key));return valid(v)?v:defaults()}catch{return defaults()}}
- function uri(v=get()){if(v.image)return v.image;return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="${v.bg}"/><path d="${presets[v.preset][3]}" transform="translate(14 14) scale(1.5)" fill="none" stroke="${v.fg}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`)}
- function apply(v=get()){let link=document.querySelector('link[data-kakeibo-icon]');if(!link){link=document.createElement('link');link.rel='icon';link.dataset.kakeiboIcon='';document.head.append(link)}link.href=uri(v);link.type=v.image?'image/png':'image/svg+xml'}
- function mount(area){const card=area.querySelector('.dressup-section .settings-card');if(!card)return;const el=document.createElement('div');el.className='image-design-item';el.innerHTML=`<button type="button" class="settings-item master-toggle" aria-expanded="false" aria-controls="icon-design-panel"><span>アイコン管理<small>デザイン・色・画像</small></span><b class="master-arrow">›</b></button><div id="icon-design-panel" hidden><div class="font-design-fields"><div class="kb-icon-preview"><img alt="アイコンのプレビュー"><span></span></div><div class="kb-icon-grid"></div><label>背景色<input type="color" data-bg></label><div data-palette="bg" class="kb-icon-palette"></div><label>アイコン色<input type="color" data-fg></label><div data-palette="fg" class="kb-icon-palette"></div><label>オリジナル画像（中央を正方形に切り取り）<input type="file" accept="image/png,image/jpeg,image/webp" data-file></label><button type="button" class="image-design-reset" data-clear>画像を解除する</button><button type="button" class="save-transaction" data-save>設定を保存する</button><button type="button" class="image-design-reset" data-reset>初期設定に戻す</button></div></div>`;card.append(el);const p=el.querySelector('#icon-design-panel'),toggle=el.querySelector('button');let draft=get(),busy=false,revision=0;const q=s=>p.querySelector(s);function draw(){q('img').src=uri(draft);q('.kb-icon-preview span').textContent=window.KakeiboIdentity.get().name;q('[data-bg]').value=draft.bg;q('[data-fg]').value=draft.fg;for(const k of ['bg','fg'])q('[data-'+k+']').disabled=!!draft.image;q('[data-clear]').hidden=!draft.image;q('[data-save]').disabled=busy;p.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(!draft.image&&Number(b.dataset.preset)===draft.preset)));p.querySelectorAll('[data-color]').forEach(b=>b.disabled=!!draft.image)}
- presets.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.dataset.preset=i;const img=document.createElement('img');img.src=uri({preset:i,bg:v[1],fg:v[2],image:''});img.alt='';b.append(img,document.createTextNode(v[0]));b.onclick=()=>{revision++;busy=false;draft={preset:i,bg:v[1],fg:v[2],image:''};draw()};q('.kb-icon-grid').append(b)});
- for(const k of ['bg','fg']){q('[data-'+k+']').oninput=e=>{draft[k]=e.target.value;draw()};for(const c of Theme.swatches()){const b=document.createElement('button');b.type='button';b.dataset.color=c;b.style.backgroundColor=c;b.setAttribute('aria-label',c);b.onclick=()=>{draft[k]=c;draw()};q('[data-palette="'+k+'"]').append(b)}}
- q('[data-file]').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const ticket=++revision;busy=true;draw();let url;try{if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>15*1024*1024)throw Error('PNG・JPEG・WebPの15MB以下の画像を選択してください。');url=URL.createObjectURL(f);const im=new Image();im.src=url;await im.decode();const s=Math.min(im.naturalWidth,im.naturalHeight);if(!s)throw Error('画像を読み込めません。');const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const ctx=canvas.getContext('2d');ctx.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,512,512);const image=canvas.toDataURL('image/png');if(!valid({...draft,image}))throw Error('画像の容量が大きすぎます。');if(ticket===revision)draft.image=image}catch(err){if(ticket===revision)KakeiboMessage.notify(err.message)}finally{if(url)URL.revokeObjectURL(url);if(ticket===revision){busy=false;draw()}}};
- q('[data-clear]').onclick=()=>{revision++;busy=false;draft.image='';draw()};q('[data-reset]').onclick=()=>{revision++;busy=false;draft=defaults();draw()};q('[data-save]').onclick=()=>{if(busy||!valid(draft))return;try{localStorage.setItem(key,JSON.stringify(draft));apply(draft);KakeiboMessage.notify('保存しました。')}catch{KakeiboMessage.notify('保存できませんでした。保存容量を確認してください。')}};toggle.onclick=()=>{p.hidden=!p.hidden;toggle.setAttribute('aria-expanded',String(!p.hidden));toggle.querySelector('b').textContent=p.hidden?'›':'⌄'};draw()}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>apply());else apply();document.addEventListener('kakeibo:refresh',e=>{if(e.detail==='restore')apply()});return {key,get,valid,apply,mount,uri};
-})();
 // Personal app identity. Keep backup format identifier independent of display name.
 window.KakeiboIdentity = (() => {
  const key='my-kakeibo-identity';
@@ -51,7 +21,7 @@ window.KakeiboFonts = (() => {
  const valid=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&(v.scale===undefined||(Number.isInteger(v.scale)&&v.scale>=90&&v.scale<=140&&v.scale%5===0))&&Object.keys(options).every(k=>typeof v[k]==='string'&&Object.hasOwn(options[k],v[k]));
  function get(){try{const v=JSON.parse(localStorage.getItem(key));return valid(v)?{...defaults(),...v}:defaults();}catch(e){return defaults();}}
  function apply(v=get()){document.documentElement.style.fontSize=(v.scale||100)+'%';for(const k of Object.keys(options)){const f=options[k][v[k]][1];if(f)document.documentElement.style.setProperty('--kb-font-'+k,f);else document.documentElement.style.removeProperty('--kb-font-'+k);}}
- function mount(area){const card=area.querySelector('.dressup-section .settings-card');if(!card)return;const el=document.createElement('div');el.className='image-design-item';el.innerHTML='<button type="button" class="settings-item master-toggle" aria-expanded="false" aria-controls="font-design-panel"><span>フォント・文字サイズ管理<small>英字・日本語・数字の書体とサイズ</small></span><b class="master-arrow">›</b></button><div id="font-design-panel" hidden></div>';card.append(el);const panel=el.querySelector('div'),toggle=el.querySelector('button');let draft=get();const labels={title:'英字タイトル',body:'日本語本文',number:'金額・数字'};function draw(){panel.innerHTML='<div class="font-design-fields">'+Object.keys(options).map(k=>`<label>${labels[k]}<select data-font="${k}">${Object.entries(options[k]).map(([id,o])=>`<option value="${id}" ${draft[k]===id?'selected':''}>${o[0]}</option>`).join('')}</select></label>`).join('')+'<label>文字サイズ <output data-scale-value></output><input type="range" min="90" max="140" step="5" data-scale></label><div class="font-size-presets"><button type="button" data-size="100">標準</button><button type="button" data-size="115">大きめ</button><button type="button" data-size="130">特大</button></div><div class="font-design-preview"><span data-sample="title">My Kakeibo</span><span data-sample="body">暮らしを、丁寧に。</span><strong data-sample="number">¥125,000</strong></div><button type="button" class="save-transaction" data-save>設定を保存する</button><button type="button" class="image-design-reset" data-reset>初期設定に戻す</button></div>';const preview=()=>{panel.querySelector('[data-scale]').value=draft.scale;panel.querySelector('[data-scale-value]').textContent=draft.scale+'%';panel.querySelector('.font-design-preview').style.setProperty('--preview-scale',draft.scale/(get().scale||100));for(const k of Object.keys(options))panel.querySelector(`[data-sample="${k}"]`).style.fontFamily=options[k][draft[k]][1]||({title:'"Segoe Script", cursive',body:'"Yu Mincho", serif',number:'"Times New Roman", serif'}[k]);};panel.querySelector('[data-scale]').oninput=e=>{draft.scale=Number(e.target.value);preview();};panel.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{draft.scale=Number(b.dataset.size);preview();});panel.querySelectorAll('[data-font]').forEach(b=>b.onchange=()=>{draft[b.dataset.font]=b.value;preview();});panel.querySelector('[data-save]').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(draft));apply(draft);KakeiboMessage.notify('保存しました。');}catch(e){KakeiboMessage.notify('保存できませんでした。');}};panel.querySelector('[data-reset]').onclick=()=>{draft=defaults();draw();};preview();}toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));toggle.querySelector('b').textContent=panel.hidden?'›':'⌄';};draw();}
+ function mount(area){const card=area.querySelector('.dressup-section .settings-card');if(!card)return;const el=document.createElement('div');el.className='image-design-item';el.innerHTML='<button type="button" class="settings-item master-toggle" aria-expanded="false" aria-controls="font-design-panel"><span>フォント・文字サイズ管理<small>英字・日本語・数字の書体とサイズ</small></span><b class="master-arrow">›</b></button><div id="font-design-panel" hidden></div>';card.append(el);const panel=el.querySelector('div'),toggle=el.querySelector('button');let draft=get();const labels={title:'英字タイトル',body:'日本語本文',number:'金額・数字'};function draw(){panel.innerHTML='<div class="font-design-fields">'+Object.keys(options).map(k=>`<label>${labels[k]}<select data-font="${k}">${Object.entries(options[k]).map(([id,o])=>`<option value="${id}" ${draft[k]===id?'selected':''}>${o[0]}</option>`).join('')}</select></label>`).join('')+'<label>文字サイズ <output data-scale-value></output><input type="range" min="90" max="140" step="5" data-scale></label><div class="font-size-presets"><button type="button" data-size="100">標準</button><button type="button" data-size="115">大きめ</button><button type="button" data-size="130">特大</button></div><div class="font-design-preview"><span data-sample="title">My Kakeibo</span><span data-sample="body">暮らしを、丁寧に。</span><strong data-sample="number">¥0</strong></div><button type="button" class="save-transaction" data-save>設定を保存する</button><button type="button" class="image-design-reset" data-reset>初期設定に戻す</button></div>';const preview=()=>{panel.querySelector('[data-scale]').value=draft.scale;panel.querySelector('[data-scale-value]').textContent=draft.scale+'%';panel.querySelector('.font-design-preview').style.setProperty('--preview-scale',draft.scale/(get().scale||100));for(const k of Object.keys(options))panel.querySelector(`[data-sample="${k}"]`).style.fontFamily=options[k][draft[k]][1]||({title:'"Segoe Script", cursive',body:'"Yu Mincho", serif',number:'"Times New Roman", serif'}[k]);};panel.querySelector('[data-scale]').oninput=e=>{draft.scale=Number(e.target.value);preview();};panel.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{draft.scale=Number(b.dataset.size);preview();});panel.querySelectorAll('[data-font]').forEach(b=>b.onchange=()=>{draft[b.dataset.font]=b.value;preview();});panel.querySelector('[data-save]').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(draft));apply(draft);KakeiboMessage.notify('保存しました。');}catch(e){KakeiboMessage.notify('保存できませんでした。');}};panel.querySelector('[data-reset]').onclick=()=>{draft=defaults();draw();};preview();}toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));toggle.querySelector('b').textContent=panel.hidden?'›':'⌄';};draw();}
  apply();document.addEventListener('kakeibo:refresh',e=>{if(e.detail==='restore')apply();});return {key,get,valid,mount,apply};
 })();
 
@@ -76,7 +46,7 @@ window.HomeWidgets = (()=>{
   const upcoming=[];for(const r of rules){if(!r.enabled||!Master.names(r.type).includes(r.category)||!Master.payments().includes(r.payment))continue;const d=new Date(Math.max(new Date(today+'T00:00:00').getTime(),new Date(r.start+'T00:00:00').getTime(),new Date(r.cursor+'T00:00:00').getTime()));for(let i=0;i<370;i++,d.setDate(d.getDate()+1)){const day=date(d);if(r.end&&day>r.end)break;const due=r.frequency==='weekly'?d.getDay()===r.weekday:d.getDate()===Math.min(r.day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())&&(r.frequency==='monthly'||d.getMonth()+1===r.month);if(due){upcoming.push({...r,next:day});break;}}}
   const rows=(items,fn)=>items.map(fn).join('')||'<p class="budget-help">まだ登録がありません。</p>';
   const line=(name,detail,value)=>`<div class="home-widget-line"><span>${esc(name)}<small>${esc(detail)}</small></span><strong>${esc(value)}</strong></div>`;
-  const html={recent:rows(tx,t=>line(t.name,t.date,(t.type==='収入'?'+':'−')+yen(t.amount))),goals:rows(goals,g=>{const a=g.initial+g.entries.reduce((s,e)=>s+e.amount,0),p=Math.max(0,Math.min(100,a/g.target*100));return line(g.name,'目標 '+yen(g.target),yen(a))+`<div class="goal-track"><div style="width:${p}%"></div></div>`}),recurring:rows(upcoming.sort((a,b)=>a.next.localeCompare(b.next)).slice(0,5),r=>line(r.name,r.next,(r.type==='収入'?'+':'−')+yen(r.amount)))};
+  const html={recent:rows(tx,t=>line(t.name,t.date,(t.type==='収入'?'+':'−')+yen(t.amount))),goals:rows(goals,g=>{const a=g.initial+g.entries.reduce((s,e)=>s+e.amount,0),p=Math.max(0,a/g.target*100);return line(g.name,'目標 '+yen(g.target),yen(a))+KbSavingsProgress(p)}),recurring:rows(upcoming.sort((a,b)=>a.next.localeCompare(b.next)).slice(0,5),r=>line(r.name,r.next,(r.type==='収入'?'+':'−')+yen(r.amount)))};
   for(const id of ['recent','goals','recurring']){let el=content.querySelector(`[data-home-widget="${id}"]`);if(!el){el=document.createElement('section');el.className='home-widget-card';el.dataset.homeWidget=id;content.append(el);}el.innerHTML=`<h3>${labels[id]}</h3>${html[id]}`;nodes[id]=el;}
   content.classList.add('home-widget-layout');get().forEach((w,i)=>{const el=nodes[w.id];if(el){el.style.order=i;el.classList.toggle('home-widget-off',!w.on);}});
  }
@@ -233,7 +203,7 @@ function getBudget() {
 
     return Number.isSafeInteger(amount) && amount > 0
         ? amount
-        : 100000;
+        : 0;
 
 }
 
@@ -347,7 +317,7 @@ function getBudget() {
 
         const budget = getBudget();
 
-        const rate = summary.expense / budget * 100;
+        const rate = budget > 0 ? summary.expense / budget * 100 : 0;
 
         const remaining = budget - summary.expense;
 
@@ -363,19 +333,7 @@ function getBudget() {
             ".budget-label"
         ).textContent = "予算 " + yen(budget);
 
-        document.querySelector(
-            ".progress-row > span"
-        ).textContent = Math.round(rate) + "%";
-
-        const progress = document.querySelector(
-            ".progress-fill"
-        );
-
-        progress.style.width =
-            Math.min(rate, 100) + "%";
-
-        progress.style.background =
-            rate > 100 ? Theme.color("#9C4F68") : "";
+        document.querySelector(".progress-row").innerHTML = KbProgress(rate, KbBudgetStatus(rate));
 
         const balanceRows = document.querySelectorAll(
             ".balance-details .balance-row"
@@ -385,7 +343,7 @@ function getBudget() {
             yen(summary.income);
 
         balanceRows[1].lastElementChild.textContent =
-            "−" + yen(summary.expense);
+            (summary.expense > 0 ? "−" : "") + yen(summary.expense);
 
         balanceRows[2].lastElementChild.textContent =
             signedYen(summary.balance);

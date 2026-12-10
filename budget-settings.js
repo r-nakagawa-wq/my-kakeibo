@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const budgets = read(budgetKey, {});
 
         return budgets[monthKey(selectedDate)] || {
-            total: 100000,
+            total: 0,
             categories: {}
         };
     }
@@ -58,19 +58,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function progress(amount, budget, color) {
 
-        const percent = budget > 0
-            ? Math.min(amount / budget * 100, 100)
-            : 0;
-
-        return `
-            <div class="budget-track">
-                <div class="budget-fill"
-                     style="width:${percent}%;
-                     background:${amount > budget && budget > 0
-                         ? Theme.color("#9C4F68") : color}">
-                </div>
-            </div>
-        `;
+        const rate = budget > 0 ? amount / budget * 100 : 0;
+        return KbProgress(rate, KbBudgetStatus(rate, color));
     }
 
     // 予算管理画面
@@ -125,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     <input type="number"
                            id="monthly-budget"
-                           min="1"
+                           min="0"
                            max="999999999"
                            step="1"
                            inputmode="numeric"
@@ -140,16 +129,13 @@ document.addEventListener("DOMContentLoaded", () => {
                         ${yen(total)}
                     </div>
 
-                    ${progress(total, budget.total, Theme.color("#CD98AC"))}
-                    ${current?`<div class="kb-budget-daily"><span>残り ${days}日（今日を含む）</span><strong>1日あたり ${yen(Math.floor(Math.max(0,remaining)/days))}</strong></div>`:''}
+                    ${progress(total, budget.total, Theme.swatches()[2])}
+                    ${current && budget.total > 0?`<div class="kb-budget-daily"><span>残り ${days}日（今日を含む）</span><strong>1日あたり ${yen(Math.floor(Math.max(0,remaining)/days))}</strong></div>`:''}
 
                     <p class="budget-remaining
-                        ${remaining < 0 ? "over-budget" : ""}">
+                        ${budget.total > 0 && remaining < 0 ? "over-budget" : ""}">
 
-                        ${remaining < 0
-                            ? "予算超過" : "残り予算"}
-
-                        ${yen(Math.abs(remaining))}
+                        ${budget.total === 0 ? "残り予算 " + yen(0) : (remaining < 0 ? "予算超過 " : "残り予算 ") + yen(Math.abs(remaining))}
 
                     </p>
 
@@ -214,7 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                     ? "over-budget" : ""}">
 
                                 ${limit === 0
-                                    ? "予算未設定"
+                                    ? "残り " + yen(0)
                                     : spent > limit
                                         ? "予算超過 " + yen(spent - limit)
                                         : "残り " + yen(limit - spent)}
@@ -275,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
             form.querySelector("#category-budget-total")
                 .textContent =
                     "カテゴリー予算合計：" + yen(sum) +
-                    (sum > monthly
+                    (monthly > 0 && sum > monthly
                         ? "（月間予算を超えています）"
                         : "");
         }
@@ -285,7 +271,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const prev = monthKey(new Date(selectedDate.getFullYear(), selectedDate.getMonth()-1, 1));
             const source = budgets[prev];
             if (!source) { KakeiboMessage.notify('前月の保存済み予算がありません。'); return; }
-            if (!Number.isSafeInteger(source.total) || source.total < 1 || source.total > 999999999 || !source.categories || categories.some(n => {const v=source.categories[n] ?? 0; return !Number.isSafeInteger(v)||v<0||v>999999999;})) {KakeiboMessage.notify('前月の予算データを確認してください。');return;}
+            if (!Number.isSafeInteger(source.total) || source.total < 0 || source.total > 999999999 || !source.categories || categories.some(n => {const v=source.categories[n] ?? 0; return !Number.isSafeInteger(v)||v<0||v>999999999;})) {KakeiboMessage.notify('前月の予算データを確認してください。');return;}
             if (!await KakeiboMessage.confirm(`${prev} の月間予算・カテゴリー別予算を入力欄にコピーしますか？ 現在の入力内容は置き換わります。保存するまでは登録済み予算は変わりません。`)) return;
             const fill = (input, value) => {input.value = input.type === 'number' ? String(value) : value.toLocaleString('ja-JP'); input.dispatchEvent(new Event('input',{bubbles:true}));};
             fill(form.querySelector('#monthly-budget'), source.total);
@@ -302,9 +288,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             try {
 
-                const total = parseMoney(
-    form.querySelector("#monthly-budget").value
-);
+                const rawTotal = form.querySelector("#monthly-budget").value.trim();
+                const total = rawTotal === "" ? 0 : parseMoney(rawTotal);
+                if (!Number.isSafeInteger(total) || total < 0 || total > 999999999) throw Error("予算金額が不正です。");
 
                 const categoryBudgets = Object.create(null);
 
@@ -430,7 +416,7 @@ document.addEventListener("DOMContentLoaded", () => {
         toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));toggle.querySelector('b').textContent=panel.hidden?'›':'⌄';if(!panel.hidden)draw();};
         function draw(){
             const goals=read(goalsKey,[]);
-            panel.innerHTML=`<div class="goal-summary">現在の貯金合計<strong>${yen(goals.reduce((s,g)=>s+goalBalance(g),0))}</strong>目標合計 ${yen(goals.reduce((s,g)=>s+g.target,0))}</div>`+goals.map((g,i)=>{const balance=goalBalance(g),pct=balance/g.target*100;return `<article class="goal-card"><div class="goal-heading"><strong>${esc(g.name)}</strong><span>${pct.toFixed(1)}%</span></div><small>${g.deadline?esc(g.deadline):'期限なし'}</small><div class="goal-heading"><strong>${yen(balance)}</strong><small>目標 ${yen(g.target)}</small></div><div class="goal-track"><div style="width:${Math.min(100,pct)}%"></div></div><small>${goalMonthly(g,balance)}</small><small>${balance>=g.target?'目標達成！':'達成まであと '+yen(g.target-balance)}</small><div class="goal-actions"><button type="button" data-deposit="${i}">＋ 積立</button><button type="button" data-withdraw="${i}">取り崩し</button><button type="button" data-edit="${i}">編集</button><button type="button" data-delete="${i}">削除</button></div><details><summary>積立履歴 (${g.entries.length}件)</summary>${g.entries.slice().reverse().map(e=>`<div class="goal-heading"><span>${esc(e.date)}</span><span>${e.amount>0?'+':'−'}${yen(Math.abs(e.amount))}</span></div>`).join('')||'<small>履歴はありません</small>'}</details></article>`;}).join('')+'<button type="button" class="save-transaction" data-add>＋ 新しい目標を作成する</button><div data-goal-form></div>';
+            panel.innerHTML=`<div class="goal-summary">現在の貯金合計<strong>${yen(goals.reduce((s,g)=>s+goalBalance(g),0))}</strong>目標合計 ${yen(goals.reduce((s,g)=>s+g.target,0))}</div>`+goals.map((g,i)=>{const balance=goalBalance(g),pct=balance/g.target*100;return `<article class="goal-card"><div class="goal-heading"><strong>${esc(g.name)}</strong></div><small>${g.deadline?esc(g.deadline):'期限なし'}</small><div class="goal-heading"><strong>${yen(balance)}</strong><small>目標 ${yen(g.target)}</small></div>${KbSavingsProgress(pct)}<small>${goalMonthly(g,balance)}</small><small>${balance>=g.target?'目標達成！':'達成まであと '+yen(g.target-balance)}</small><div class="goal-actions"><button type="button" data-deposit="${i}">＋ 積立</button><button type="button" data-withdraw="${i}">取り崩し</button><button type="button" data-edit="${i}">編集</button><button type="button" data-delete="${i}">削除</button></div><details><summary>積立履歴 (${g.entries.length}件)</summary>${g.entries.slice().reverse().map(e=>`<div class="goal-heading"><span>${esc(e.date)}</span><span>${e.amount>0?'+':'−'}${yen(Math.abs(e.amount))}</span></div>`).join('')||'<small>履歴はありません</small>'}</details></article>`;}).join('')+'<button type="button" class="save-transaction" data-add>＋ 新しい目標を作成する</button><div data-goal-form></div>';
             const area=panel.querySelector('[data-goal-form]');
             function save(){try{if(!goals.every(validGoal))throw Error('金額または日付を確認してください。');localStorage.setItem(goalsKey,JSON.stringify(goals));window.KakeiboView.refresh();draw();}catch(e){KakeiboMessage.notify('保存できませんでした：'+e.message);}}
             function form(i){const g=goals[i]||{name:'',target:'',initial:0,deadline:'',entries:[]};area.innerHTML=`<form class="goal-form"><label>目標名<input name="name" required maxlength="100" value="${esc(g.name)}"></label><label>目標金額<input name="target" type="number" min="1" step="1" required value="${g.target}"></label><label>初期貯金額<input name="initial" type="number" min="0" step="1" required value="${g.initial}"></label><label>達成期限（任意）<input name="deadline" type="date" value="${g.deadline}"></label><button class="save-transaction">保存する</button><button type="button" data-cancel>キャンセル</button></form>`;const f=area.querySelector('form');f.onsubmit=e=>{e.preventDefault();const v=f.elements,item={...g,id:g.id||crypto.randomUUID(),name:v.name.value.trim(),target:parseMoney(v.target.value),initial:parseMoney(v.initial.value),deadline:v.deadline.value};if(!validGoal(item)){KakeiboMessage.notify('入力内容を確認してください。');return;}if(i===null)goals.push(item);else goals[i]=item;save();};area.querySelector('[data-cancel]').onclick=()=>area.replaceChildren();area.scrollIntoView({block:'nearest'});}
@@ -473,7 +459,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 homeWidgets: HomeWidgets.get(),
                 fonts: KakeiboFonts.get(),
                 identity: KakeiboIdentity.get(),
-                icon: KakeiboIcon.get(),
                 exportedAt: new Date().toISOString(),
                 transactions: read(transactionKey, []),
                 budgets: read(budgetKey, {}),
@@ -581,7 +566,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (
                 !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) ||
                 !budget ||
-                !validAmount(budget.total, 1) ||
+                !validAmount(budget.total, 0) ||
                 !budget.categories ||
                 typeof budget.categories !== "object" ||
                 Array.isArray(budget.categories)
@@ -638,7 +623,6 @@ document.addEventListener("DOMContentLoaded", () => {
             if(data.homeWidgets!==undefined&&!HomeWidgets.valid(data.homeWidgets)) throw Error("ホーム画面設定が不正です。");
             if(data.fonts!==undefined&&!KakeiboFonts.valid(data.fonts)) throw Error("フォント設定が不正です。");
             if(data.identity!==undefined&&!KakeiboIdentity.valid(data.identity)) throw Error("アプリ名設定が不正です。");
-            if(data.icon!==undefined&&!KakeiboIcon.valid(data.icon)) throw Error("アイコン設定が不正です。");
             const restoredMaster = Master.prepareBackup(data);
             const full = data.version >= 2;
             if (!await KakeiboMessage.confirm("現在の家計簿データを上書きします。事前にバックアップを保存してください。\n取引 " + data.transactions.length + "件" + (full ? "・ゴミ箱 " + data.trash.length + "件・画像・テーマを復元します。" : "を復元します。旧形式のため画像・テーマ・選択月は維持し、ゴミ箱と削除履歴は空になります。") + "\n続行しますか？")) return;
@@ -655,7 +639,6 @@ document.addEventListener("DOMContentLoaded", () => {
             if(data.homeWidgets!==undefined) changes[HomeWidgets.key]=JSON.stringify(data.homeWidgets);
             if(data.fonts!==undefined) changes[KakeiboFonts.key]=JSON.stringify(data.fonts);
             if(data.identity!==undefined) changes[KakeiboIdentity.key]=JSON.stringify(data.identity);
-            if(data.icon!==undefined) changes[KakeiboIcon.key]=JSON.stringify(data.icon);
             if (full) Object.assign(changes, {
                 "my-kakeibo-dressup": data.theme,
                 "my-kakeibo-season-auto": data.seasonAuto ? "1" : "0",
@@ -691,14 +674,13 @@ document.addEventListener("DOMContentLoaded", () => {
             design:'<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4c-1-1 0-2 2-2h2a3 3 0 0 0 0-6 9 9 0 0 0-6-6Z"/><circle cx="7" cy="10" r="1"/><circle cx="12" cy="7" r="1"/>',
             info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
             font:'<path d="M4 5h16M12 5v14M8 19h8"/>',
-            icon:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 7v10M7 12h10"/><circle cx="12" cy="12" r="3"/>',
             home:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18M10 10v11"/>',
             recurring:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M12 13v3l2 1"/>',
             goals:'<path d="M5 10c0-4 4-6 8-5l3-2v4l3 2h2v5h-3l-2 3v3h-3v-2H9v2H6v-4c-2-1-3-3-3-5H1"/><path d="M9 8h4M16 10h.01"/>'
         };
         const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg>`;
         const button=id=>q(`[aria-controls="${id}"]`);
-        for(const [id,k] of Object.entries({'identity-design-panel':'info','font-design-panel':'font','icon-design-panel':'icon','home-widget-panel':'home','recurring-panel':'recurring','goals-panel':'goals'})) {
+        for(const [id,k] of Object.entries({'identity-design-panel':'info','font-design-panel':'font','home-widget-panel':'home','recurring-panel':'recurring','goals-panel':'goals'})) {
             const b=button(id); if(b&&!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',svg(k));
         }
         const card=q('.dressup-section .settings-card');
@@ -708,11 +690,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const about=q('.settings-about');
         if(about){const heading=about.previousElementSibling; if(heading?.classList.contains('budget-section-title'))heading.remove();about.classList.remove('settings-card');about.classList.add('settings-about-inline');q('#identity-design-panel').append(about);}
         const group=document.createElement('div');group.className='settings-design-group';
-        group.innerHTML=`<button type="button" class="settings-item master-toggle" aria-expanded="false" aria-controls="design-group-panel">${svg('design')}<span>デザイン設定<small>配色・アプリ情報・書体・アイコン・画像</small></span><b class="master-arrow">›</b></button><div id="design-group-panel" class="settings-design-inner" hidden></div>`;
+        group.innerHTML=`<button type="button" class="settings-item master-toggle" aria-expanded="false" aria-controls="design-group-panel">${svg('design')}<span>デザイン設定<small>配色・アプリ情報・書体・画像</small></span><b class="master-arrow">›</b></button><div id="design-group-panel" class="settings-design-inner" hidden></div>`;
         const inner=group.querySelector('#design-group-panel'),toggle=group.querySelector('button');
         toggle.onclick=()=>{inner.hidden=!inner.hidden;toggle.setAttribute('aria-expanded',String(!inner.hidden));};
         const first=document.createElement('div');first.className='settings-design-row';first.append(dress,dressPanel);inner.append(first);
-        for(const id of ['identity-design-panel','font-design-panel','icon-design-panel','image-design-panel']){const row=button(id).parentElement;row.classList.add('settings-design-row');inner.append(row);}
+        for(const id of ['identity-design-panel','font-design-panel','image-design-panel']){const row=button(id).parentElement;row.classList.add('settings-design-row');inner.append(row);}
         card.prepend(group);
         const recurring=q('#recurring-panel'), goals=q('#goals-panel'), goalSection=goals.closest('section');
         const transactionCard=recurring.parentElement;transactionCard.classList.add('settings-transaction-group');
@@ -833,7 +815,6 @@ document.addEventListener("DOMContentLoaded", () => {
         HomeWidgets.mount(pageArea);
         KakeiboFonts.mount(pageArea);
         KakeiboIdentity.mount(pageArea);
-        KakeiboIcon.mount(pageArea);
         organizeSettings();
         // Cycle distinct theme swatches in visual order; exclude background and text.
         const iconColors = [...new Set(Theme.swatches().slice(1,-1))];

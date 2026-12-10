@@ -6,16 +6,109 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#F8F2EE">
     <title>My Kakeibo.</title>
+<script>
+window.KbThemeConfig = (() => {
+ const themes = [{"id": "mellow", "name": "Mellow", "ja": "メロウ", "swatches": ["#F7F2E8", "#EAC6D0", "#CD98AC", "#D6C8E3", "#BFCEBB", "#B8CEDE", "#69535B"]}, {"id": "feminine", "name": "Feminine", "ja": "フェミニン", "swatches": ["#FAF5EA", "#EEDCC5", "#DFC2A5", "#EDC2CA", "#DDA0B3", "#D2BCE8", "#BCD0AC", "#EAD39E", "#70554E"]}, {"id": "cute", "name": "Cute", "ja": "キュート", "swatches": ["#FFF5F8", "#FFD4E4", "#F9B3D1", "#EF8EB9", "#FFC3B7", "#E2C1F4", "#FFE0AC", "#C8D9FA", "#914C70"]}, {"id": "elegant", "name": "Elegant", "ja": "エレガント", "swatches": ["#F8F4FC", "#E6D6F5", "#CEB6E9", "#B89ADD", "#D5AFD6", "#E5B5CC", "#B6C7E7", "#EAD5B3", "#59416F"]}, {"id": "chic-modern", "name": "Chic Modern", "ja": "シックモダン", "swatches": ["#F7F7F4", "#DCE3E8", "#B5C9DA", "#8CAAC1", "#D5C6B4", "#B6C8B1", "#C9BAD8", "#E1C5B1", "#354353"]}, {"id": "botanical", "name": "Botanical", "ja": "ボタニカル", "swatches": ["#F7F9EF", "#DDEBC7", "#BED8A7", "#96C298", "#B1DCD0", "#EBDDAB", "#E0C6A7", "#E8BEC7", "#45634B"]}, {"id": "french-classic", "name": "French Classic", "ja": "フレンチクラシック", "swatches": ["#FCF7EC", "#F1E1BC", "#E1C48E", "#D6B494", "#E8C3BD", "#C9D3B3", "#B9CDE0", "#D9C5E4", "#70583D"]}, {"id": "pure-blue", "name": "Pure Blue", "ja": "ピュアブルー", "swatches": ["#F2FAFF", "#D6ECFA", "#AFD9F2", "#85BFE5", "#B0DFDF", "#BECBF1", "#DED0F3", "#F0E4CC", "#3D6384"]}, {"id": "romantic-rose", "name": "Romantic Rose", "ja": "ロマンティックローズ", "swatches": ["#FFF3F4", "#F3D0D8", "#E9AEC2", "#D991AE", "#D1AFD8", "#EFC2AE", "#CDD8B7", "#C8BCE5", "#80465F"]}, {"id": "spring", "name": "Spring", "ja": "春・桜", "swatches": ["#FFF3F5", "#F4D0DB", "#E6A8BF", "#D7C7E5", "#C6D6B9", "#F3DFB8", "#80576A"]}, {"id": "summer", "name": "Summer", "ja": "夏・涼風", "swatches": ["#F2FAFC", "#D5EDF5", "#A9D6E7", "#87BFCB", "#C2DED2", "#F2E5C7", "#466D7A"]}, {"id": "autumn", "name": "Autumn", "ja": "秋・紅葉", "swatches": ["#FBF4E9", "#ECD5B7", "#D9B18D", "#C98D80", "#C8BEA0", "#DBC3CD", "#795749"]}, {"id": "winter", "name": "Winter", "ja": "冬・雪", "swatches": ["#F7F7FC", "#E2E5F3", "#C8D0E8", "#CBBBDD", "#B4CAD5", "#E6CDD9", "#596078"]}];
+ function resolve(now=new Date()) {
+   try {
+     const m=now.getMonth()+1;
+     const id=localStorage.getItem('my-kakeibo-season-auto')==='1' ? (m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter') : localStorage.getItem('my-kakeibo-dressup');
+     return Math.max(0,themes.findIndex(t=>t.id===id));
+   } catch { return 0; }
+ }
+ function paint(index=resolve()) {
+   const p=themes[index].swatches, root=document.documentElement.style;
+   const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+   const colors={bg:p[0],ink:p.at(-1),muted:mix(p.at(-1),p[0],.12),rule:p[1],accent:p[2],dot:p[3]};
+   for(const [k,v] of Object.entries(colors))root.setProperty('--kb-startup-'+k,v);
+   const accents=p.slice(1,-1);
+   const stops=p.slice(0,-1).map((c,i,a)=>`${mix(p[0],c,.48)} ${i*100/(a.length-1)}%`);
+   root.setProperty('--kb-startup-gradient',`linear-gradient(135deg, ${stops.join(', ')})`);
+   root.setProperty('--kb-startup-frame',mix(p[0],p.at(-1),.25));
+   const dots=document.querySelector('.kb-startup-dots');
+   if(dots){dots.replaceChildren(...accents.map((c,i)=>{const dot=document.createElement('i');dot.style.backgroundColor=c;dot.style.animationDelay=`${i*.13}s`;return dot;}));}
+
+   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',p[0]);
+ }
+ paint();
+ return {themes,resolve,paint};
+})();
+</script>
+    <style>
+      html { background-color: var(--kb-startup-bg, #F7F2E8); }
+      #kb-startup[hidden] { display: none !important; }
+      #kb-startup { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; box-sizing: border-box; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); background: var(--kb-startup-gradient, var(--kb-startup-bg, #F7F2E8)); color: var(--kb-startup-ink, #69535B); text-align: center; font-family: Georgia, "Hiragino Mincho ProN", "Yu Mincho", serif; opacity: 1; transition: opacity .28s ease; }
+      #kb-startup::before { content: ""; position: absolute; top: max(14px, env(safe-area-inset-top)); bottom: max(14px, env(safe-area-inset-bottom)); left: 14px; right: 14px; border: 1px solid var(--kb-startup-frame, #D6B494); border-radius: 22px; pointer-events: none; }
+      #kb-startup.kb-startup-out { opacity: 0; pointer-events: none; }
+      #kb-startup .kb-startup-inner { width: min(100%, 360px); position: relative; }
+      #kb-startup .kb-startup-name { font-size: clamp(28px, 8vw, 40px); line-height: 1.3; letter-spacing: 0; font-weight: 400; }
+      #kb-startup .kb-startup-tagline { margin-top: 8px; font-size: 11px; color: var(--kb-startup-muted, #69535B); letter-spacing: .04em; }
+      #kb-startup .kb-startup-rule { display: flex; align-items: center; gap: 12px; width: 160px; margin: 36px auto 24px; color: var(--kb-startup-accent, #CD98AC); }
+      #kb-startup .kb-startup-rule::before, #kb-startup .kb-startup-rule::after { content: ""; flex: 1; height: 1px; background: var(--kb-startup-rule, #EAC6D0); }
+      #kb-startup .kb-startup-diamond { width: 7px; height: 7px; background: var(--kb-startup-accent, #CD98AC); transform: rotate(45deg); }
+      #kb-startup .kb-startup-label { font: 10px/1.5 Georgia, serif; letter-spacing: .2em; color: var(--kb-startup-muted, #69535B); }
+      #kb-startup .kb-startup-message { margin: 16px auto 0; min-height: 3.6em; max-width: 290px; font-size: 15px; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+      #kb-startup .kb-startup-dots { display: flex; justify-content: center; gap: 8px; margin-top: 38px; }
+      #kb-startup .kb-startup-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--kb-startup-dot, #D6C8E3); animation: kb-startup-pulse 1.2s ease-in-out infinite; }
+      #kb-startup .kb-startup-dots i:nth-child(2) { animation-delay: .15s; }
+      #kb-startup .kb-startup-dots i:nth-child(3) { animation-delay: .3s; }
+      @keyframes kb-startup-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { #kb-startup { transition: none; } #kb-startup .kb-startup-dots i { animation: none; } }
+    </style>
     <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="master-settings.css">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" href="icon-192.png?v=9">
+    <link rel="apple-touch-icon" href="icon-192.png?v=9">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="My Kakeibo">
     <link rel="stylesheet" href="pwa.css">
 </head>
 <body>
+<div id="kb-startup" hidden aria-hidden="true">
+  <div class="kb-startup-inner">
+    <div class="kb-startup-name">My Kakeibo</div>
+    <div class="kb-startup-tagline">Make every day a little richer.</div>
+    <div class="kb-startup-rule"><span class="kb-startup-diamond"></span></div>
+    <div class="kb-startup-label">TODAY'S MESSAGE</div>
+    <div class="kb-startup-message" id="kb-startup-message"></div>
+    <div class="kb-startup-dots"><i></i><i></i><i></i></div>
+  </div>
+</div>
+<script>
+const DailyMessage = (() => {
+ const messages = ["何気ない毎日に、小さな幸せを。", "好きなものを、大切にする暮らし。", "今日も、自分らしい一日を。", "心がときめく瞬間を、大切に。", "暮らしの中に、私だけのご褒美を。", "ささやかな幸せが、毎日を彩る。", "小さな積み重ねが、未来の私をつくる。", "今日の一歩が、明日の楽しみになる。", "未来の私へ、小さな贈りものを。", "ゆっくりでも、ちゃんと前に進んでいる。", "今日の選択が、未来を優しく変えていく。", "夢に向かって、少しずつ。", "お金を大切にすることは、暮らしを大切にすること。", "心が満たされる使い方を選ぼう。", "本当に好きなものに、お金を使おう。", "我慢よりも、心地よい選択を。", "貯める楽しさも、使う喜びも。", "大切なのは、金額よりも納得できる選択。", "無理せず、私のペースで。", "完璧じゃなくても、素敵な毎日。", "頑張った自分に、優しい気持ちを。", "誰かと比べず、私らしく。", "心に余白のある暮らしを。", "自分を喜ばせることも、大切なこと。", "丁寧に暮らすことは、未来を愛すること。", "今日という日を、美しく重ねて。", "お気に入りに囲まれる、心豊かな暮らし。", "幸せは、日々の小さな選択から。", "私の未来に、たくさんのときめきを。", "明日もきっと、素敵な一日になる。", "小さな積み重ねが、未来の豊かさにつながる。", "お金を整えることは、暮らしを整えること。", "完璧よりも、続けることを大切に。", "今日の選択が、明日の安心につながる。", "好きなものに使うお金も、大切な自己投資。", "自分のペースで、心地よい暮らしを。", "我慢するだけが、節約じゃない。", "小さな節約も、未来への贈り物。", "大切なものに、大切なお金を使おう。", "今日の記録が、明日の自分を助けてくれる。", "比べるなら、昨日の自分と。", "豊かさは、自分らしい選択から。", "使うことも、貯めることも、自分を大切にすること。", "一つの記録から、新しい気づきが生まれる。", "心が満たされる使い方を、少しずつ見つけよう。", "予算は、暮らしを楽しむための目安。", "できたことに、そっと目を向けよう。", "未来の自分へ、今日できる小さな準備を。", "必要なものを選ぶ時間も、豊かな時間。", "無理のない一歩が、長く続く力になる。", "お金の流れを知ると、選択の幅が広がる。", "自分に合う暮らしを、自分の手で育てよう。", "今日の楽しみも、明日の安心も大切に。", "立ち止まる日があっても、また始めればいい。", "数字は自分を責めるためでなく、暮らしを知るために。", "小さな余裕を、心の余裕につなげよう。", "本当に好きなものを、ゆっくり選ぼう。", "記録することから、暮らしの工夫が始まる。", "予定通りでない日も、暮らしの大切な一日。", "お金と心に、ちょうどよいバランスを。", "今あるものの魅力を、もう一度見つけよう。", "貯める理由を、自分の言葉で描こう。", "今日の一歩を、未来への小さな種に。", "選ばなかったものにも、自分らしい理由がある。", "少しの見直しで、暮らしは変わっていく。", "自分の価値観を、お金の使い方に映そう。", "大きな目標も、小さな一歩から。", "暮らしの楽しみを、予算の中にも見つけよう。", "振り返る時間は、これからを考える時間。", "必要な休息も、大切な自分への投資。", "金額だけでなく、得られた喜びも大切に。", "今日の記録を、自分への小さな約束に。", "選択に納得できることが、心地よさにつながる。", "ゆっくりでも、自分の道を進もう。", "暮らしの変化に合わせて、予算も育てていこう。", "未来を思い描くことから、準備は始まる。", "小さな工夫を、毎日の味方に。", "自分にとっての豊かさを、今日も見つけよう。", "お金を使う前に、自分の気持ちを聞いてみよう。", "今日も、自分らしい暮らしを。"];
+ const key = 'my-kakeibo-daily-message';
+ let state, timer;
+ function dateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+ function valid(v){return v && typeof v.date==='string' && Number.isInteger(v.index) && v.index>=0 && v.index<messages.length;}
+ function pick(now){const today=dateKey(now);if(!state){try{const v=JSON.parse(localStorage.getItem(key));if(valid(v))state=v;}catch{}}
+ if(state?.date===today)return messages[state.index];
+ const previous=state?.index;const choices=messages.map((_,i)=>i).filter(i=>i!==previous);state={date:today,index:choices[Math.floor(Math.random()*choices.length)]};try{localStorage.setItem(key,JSON.stringify(state));}catch{}return messages[state.index];}
+ function render(){const now=new Date();const card=document.querySelector('.message-card');if(card){const h=card.querySelector('h3');const p=card.querySelector('.message-content p');if(h)h.textContent='今日のひとこと';if(p)p.textContent=pick(now);}clearTimeout(timer);const next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);timer=setTimeout(render,Math.max(100,next-now+50));}
+ document.addEventListener('DOMContentLoaded',render);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});window.addEventListener('focus',render);
+ return {render, pick};
+})();
+
+(function () {
+  const el = document.getElementById('kb-startup');
+  document.getElementById('kb-startup-message').textContent = DailyMessage.pick(new Date());
+  const start = performance.now();
+  let closed = false;
+  function close() {
+    if (closed) return;
+    closed = true;
+    el.classList.add('kb-startup-out');
+    setTimeout(() => { el.hidden = true; }, 300);
+  }
+  window.kbFinishStartup = function () { setTimeout(close, Math.max(0, 850 - (performance.now() - start))); };
+  setTimeout(close, 8000);
+  window.KbThemeConfig.paint();
+  el.hidden = false;
+})();
+</script>
+
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
     <symbol id="icon-home" viewBox="0 0 24 24">
@@ -89,14 +182,9 @@
             <p class="card-label">今月の支出</p>
             <h2 class="main-amount">¥0</h2>
 
-            <p class="budget-label">予算 ¥100,000</p>
+            <p class="budget-label">予算 ¥0</p>
 
-            <div class="progress-row">
-                <div class="progress-track">
-                    <div class="progress-fill"></div>
-                </div>
-                <span>0%</span>
-            </div>
+            <div class="progress-row"></div>
         </section>
 
     </section>
@@ -139,7 +227,7 @@
 
                 <div class="balance-row">
                     <span>支出</span>
-                    <span>−¥0</span>
+                    <span>¥0</span>
                 </div>
 
                 <div class="balance-row total">
@@ -151,7 +239,7 @@
         </section>
 
         <section class="message-card">
-            <h3>今月のひとこと</h3>
+            <h3>今日のひとこと</h3>
 
             <div class="message-content">
                 <span class="quote">“</span>
@@ -208,6 +296,11 @@
 <script src="home-chart.js"></script>
 <script src="monthly-chart.js"></script>
 <script src="pwa.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.kbFinishStartup) window.kbFinishStartup();
+  });
+</script>
 </body>
 </html>
 

@@ -251,15 +251,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 </div>
 
-                <div class="notice-progress">
-
-                    <div class="notice-progress-fill"
-                         style="width:${
-                             Math.min(data.rate, 100)
-                         }%">
-                    </div>
-
-                </div>
+                ${KbProgress(data.rate, KbBudgetStatus(data.rate))}
 
                 <div class="notice-budget-row">
 
@@ -377,15 +369,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     </div>
 
-                    <div class="notice-progress">
-
-                        <div class="notice-progress-fill"
-                             style="width:${
-                                 Math.min(item.rate, 100)
-                             }%">
-                        </div>
-
-                    </div>
+                    ${KbProgress(item.rate, KbBudgetStatus(item.rate))}
 
                     <div class="notice-budget-row">
 

@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 Number.isSafeInteger(saved?.total) &&
                 saved.total > 0
                     ? saved.total
-                    : 100000,
+                    : 0,
 
             categories: saved?.categories || {}
         };
@@ -512,6 +512,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const remaining = budget.total - totalSpent;
 
+        if (budget.total === 0) {
+            homeChart.innerHTML = `<h3 class="budget-donut-title">今月の予算状況</h3>${createDonut([], {mode:"budget", compact:true, caption:"月間予算", amount:yen(0), subtitle:"予算を設定してください"})}<div class="budget-donut-summary"><div class="budget-donut-row"><span>月間予算</span><strong>${yen(0)}</strong></div><div class="budget-donut-row"><span>使用済み</span><strong>${yen(totalSpent)}</strong></div></div>${decoration()}`;
+            return;
+        }
         const usage = totalSpent / budget.total * 100;
 
         const allocated = Object.entries(

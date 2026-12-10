@@ -135,7 +135,6 @@
 
 /* Personal identity */
 .hero .header>div{min-width:0;flex:1}.hero .brand h1{min-width:0;overflow-wrap:anywhere;line-height:1.2}.hero .brand-leaf,.hero .notification{flex-shrink:0}.hero .subtitle{overflow-wrap:anywhere}.hero .subtitle[hidden],.identity-preview [hidden]{display:none!important}.identity-preview [data-name-preview]{font-family:var(--kb-font-title,"Segoe Script",cursive);font-size:1.625rem;overflow-wrap:anywhere}.identity-preview [data-sub-preview]{font-size:0.75rem;overflow-wrap:anywhere}.font-design-fields input:not([type=checkbox]){width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit}.font-design-fields .identity-check{display:flex;align-items:center;gap:8px}.identity-samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.identity-samples button{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;overflow-wrap:anywhere}
-.kb-icon-preview{display:grid;justify-items:center;gap:10px;padding:16px;background:var(--card);border-radius:16px}.kb-icon-preview img{width:104px;height:104px;object-fit:cover;border-radius:24px}.kb-icon-preview span{overflow-wrap:anywhere;max-width:100%}.kb-icon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kb-icon-grid button{display:grid;justify-items:center;gap:5px;min-width:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--brown);font-size:0.75rem}.kb-icon-grid button[aria-pressed=true]{outline:2px solid var(--rose);outline-offset:-2px}.kb-icon-grid img{width:100%;max-width:76px;aspect-ratio:1;object-fit:cover;border-radius:20%}.kb-icon-palette{display:flex;gap:2px}.kb-icon-palette button{flex:1;min-width:0;height:26px;border:1px solid var(--line);border-radius:4px}#icon-design-panel input[type=color]{width:100%;height:36px}#icon-design-panel input[type=file]{max-width:100%;font-size:0.75rem}#icon-design-panel[hidden]{display:none!important}
 
 /* 設定画面：階層とカードの統一 */
 .settings-design-group {border:0;}
@@ -706,3 +705,24 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--kb-r
 :is(.detail-summary .detail-net,.monthly-selected-balance,.balance-details .balance-row.total,.annual-summary .annual-card:nth-child(3))::after{content:"";position:absolute;top:3px;left:50%;width:6px;height:6px;border:1px solid var(--line);transform:translateX(-50%) rotate(45deg);pointer-events:none;}
 .annual-summary{background:var(--card);border-radius:16px;padding:16px 12px;margin-bottom:16px;}.annual-summary .annual-card{background:transparent;border-radius:0;}.annual-summary .annual-card:nth-child(4){grid-column:1/-1;margin-top:16px;padding-top:12px;border-top:1px solid var(--kb-gridline,var(--line));}
 .monthly-selected-date{margin-bottom:12px;}.kb-scale-controls{margin:8px 0 12px;gap:8px;}.kb-scale-status:empty{display:none;}.category-list:has(+.kb-cost-breakdown){margin-bottom:0;}.kb-cost-breakdown{margin-top:12px;padding-top:20px;}.detail-filters{margin-bottom:8px;gap:8px;}.detail-advanced{margin-block:8px;}.detail-advanced:not([open]){padding-block:0;}.detail-advanced #search-error:empty{display:none;}.settings-card .settings-item{min-height:64px;padding-block:10px;}.settings-card .settings-item small{margin-top:4px;}.settings-card .settings-item>svg{background:var(--kb-settings-icon-bg,var(--kb-role-soft));}
+
+/* Keep the established two-column financial summary; prevent flex wrapping into horizontal rows. */
+.home-widget-layout .balance-details .balance-row,.balance-details .balance-row{height:auto;min-height:0;flex-wrap:nowrap;flex-direction:column;align-items:center;justify-content:center;}
+.balance-details .balance-row>span:first-child{flex:0 0 auto;width:auto;text-align:center;}
+.balance-details .balance-row>span:last-child{flex:0 0 auto;width:auto;max-width:100%;text-align:center;font:400 var(--kb-summary-size)/1.3 var(--kb-font-number,Georgia,serif);font-variant-numeric:lining-nums tabular-nums;color:var(--brown);}
+.balance-details .balance-row:nth-child(1)>span:last-child,.balance-details .balance-row:nth-child(2)>span:last-child,.balance-details .balance-row.total>span:last-child{color:var(--brown);}
+
+/* Shared progress bars */
+.progress-row{display:block;width:100%;}
+.kb-progress{display:grid;gap:6px;min-width:0;width:100%;}
+.kb-progress-track{height:9px;width:100%;border-radius:20px;overflow:hidden;background:var(--theme-e8e1dc,#E8E1DC);}
+.kb-progress-fill{height:100%;border-radius:20px;transition:width .3s ease;}
+.kb-progress-caption{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:4px 8px;text-align:right;color:var(--kb-role-ink,var(--brown));font-size:.9375rem;line-height:1.45;}
+.kb-progress-percent{font-family:var(--kb-font-number,Georgia,serif);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;}
+@media(prefers-reduced-motion:reduce){.kb-progress-fill{transition:none;}}
+/* Strengthen financial summary separators */
+:root{--kb-summary-divider:color-mix(in srgb,var(--kb-role-accent,var(--line)) 65%,#737373);}
+.balance-details .balance-row:first-child,.annual-summary .annual-card:first-child,.detail-summary>div:first-child,.monthly-selected-grid>div:first-child{border-right:1px solid var(--kb-summary-divider);}
+:is(.detail-summary .detail-net,.monthly-selected-balance,.balance-details .balance-row.total,.annual-summary .annual-card:nth-child(3),.kb-cost-breakdown)::before{background:linear-gradient(var(--kb-summary-divider),var(--kb-summary-divider)) left center/calc(50% - 9px) 1px no-repeat,linear-gradient(var(--kb-summary-divider),var(--kb-summary-divider)) right center/calc(50% - 9px) 1px no-repeat;}
+:is(.detail-summary .detail-net,.monthly-selected-balance,.balance-details .balance-row.total,.annual-summary .annual-card:nth-child(3),.kb-cost-breakdown)::after{border-color:var(--kb-summary-divider);}
+.annual-summary .annual-card:nth-child(4){border-top-color:var(--kb-summary-divider);}
